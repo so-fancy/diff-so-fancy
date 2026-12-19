@@ -115,6 +115,15 @@ teardown_file() {
 	assert_line --index 1 --partial "modified: cancel.png (binary)";
 }
 
+@test "Binary modifications keep one-letter directories with diff.noprefix" {
+	local config="$BATS_TEST_TMPDIR/gitconfig"
+	cp "$GIT_CONFIG" "$config"
+	git config --file "$config" diff.noprefix true
+	output=$(load_fixture "binary-modified-noprefix" | GIT_CONFIG="$config" "$diff_so_fancy")
+	run printf "%s" "$output"
+	assert_output --partial "modified: x/logo.bin (binary)"
+}
+
 @test "Handle unicode characters in diff output" {
 	output=$( load_fixture "unicode" | $diff_so_fancy )
 	run printf "%s" "$output"
