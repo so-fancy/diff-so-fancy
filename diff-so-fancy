@@ -34,11 +34,17 @@ my $strip_leading_indicators   = git_config_boolean("diff-so-fancy.stripLeadingS
 my $mark_empty_lines           = git_config_boolean("diff-so-fancy.markEmptyLines","true");
 my $use_unicode_dash_for_ruler = git_config_boolean("diff-so-fancy.useUnicodeRuler","true");
 my $ruler_width                = git_config("diff-so-fancy.rulerWidth", undef);
-my $file_name_ruler_shape      = lc(git_config("diff-so-fancy.fileNameRulerShape","box")) eq 'ruler' ? 'ruler' : 'box';
 my $git_strip_prefix           = git_config_boolean("diff.noprefix","false");
 my $do_sem_stuff               = git_config_boolean("diff-so-fancy.semIntegration","false");
 my $has_stdin                  = has_stdin();
 my $osc_metadata_version       = negotiated_osc_version();
+
+my $file_name_ruler_shape;
+if (lc(git_config("diff-so-fancy.fileNameRulerShape","box")) eq 'ruler') {
+	$file_name_ruler_shape = 'ruler';
+} else {
+	$file_name_ruler_shape = 'box';
+}
 
 my $ansi_regex        = qr/\e\[([0-9]{0,3}(;[0-9]{1,3}){0,10})[mK]/;
 my $ansi_color_regex  = qr/(${ansi_regex})?/;
