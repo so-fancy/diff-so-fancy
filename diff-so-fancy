@@ -877,7 +877,7 @@ sub git_config {
 
 	state $raw = {};
 	if (%$raw && $search_key) {
-		return $raw->{$search_key} || $default_value;
+		return length($raw->{$search_key} // "") ? $raw->{$search_key} : $default_value;
 	}
 
 	if ($args->{debug}) {
@@ -903,7 +903,7 @@ sub git_config {
 
 	# If we're given a search key return that, else return the hash
 	if ($search_key) {
-		return $raw->{$search_key} || $default_value;
+		return length($raw->{$search_key} // "") ? $raw->{$search_key} : $default_value;
 	} else {
 		return $raw;
 	}
@@ -1299,13 +1299,12 @@ sub git_ansi_color {
 	# Remove parts that aren't colors
 	@parts = grep { exists $colors->{$_} || is_numeric($_) || /^\#/ } @parts;
 
-	my $fg  = $parts[0] // "";
-	my $bg  = $parts[1] // "";
+	my ($fg, $bg) = @parts;
 
-	if ($fg) {
+	if (defined($fg)) {
 		set_ansi_color($fg, 0 , \@ansi_part, $colors);
 	}
-	if ($bg) {
+	if (defined($bg)) {
 		set_ansi_color($bg, 10, \@ansi_part, $colors);
 	}
 

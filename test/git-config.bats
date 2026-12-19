@@ -150,6 +150,21 @@ teardown_file() {
     assert_line --index 6 --partial  "${escape}[${fg_default}m--"
 }
 
+@test "Numeric zero is accepted as a Git foreground or background color" {
+    config="
+	meta = 0
+	frag = 0 7
+	old = 1 0
+    "
+    setup_dsf_git_config "$config"
+
+    run "$diff_so_fancy" < "$BATS_TEST_DIRNAME/fixtures/leading-dashes.diff"
+    assert_success
+    assert_line --index 0 --partial "${escape}[30m"
+    assert_line --index 3 --partial "${escape}[30;47m@"
+    assert_line --index 6 --partial "${escape}[31;40m--"
+}
+
 # Special characters in git config must be quoted (word or all values)
 @test "Test rgb git colors" {
     rgb="#408050"
@@ -216,4 +231,13 @@ EOF
 	# With noprefix honored, the a//b/ prefixes are kept as part of the
 	# names, so these identical files read as a rename instead of a modify.
 	assert_output --partial "renamed:"
+}
+
+@test "Numeric zero disables diff-so-fancy.changeHunkIndicators" {
+    setup_bare_bool_git_config '[diff-so-fancy]
+	changeHunkIndicators = 0'
+
+    run "$diff_so_fancy" < "$BATS_TEST_DIRNAME/fixtures/leading-dashes.diff"
+    assert_success
+    assert_output --partial "@@ -113,7 +113,7 @@"
 }
