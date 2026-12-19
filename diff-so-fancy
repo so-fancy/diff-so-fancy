@@ -706,7 +706,11 @@ sub osc_seed_hunk {
 	$osc_new_line       = $n_ofs;
 	$osc_old_remaining  = $o_cnt;
 	$osc_new_remaining  = $n_cnt;
-	$osc_file           = sanitize_display(defined($path) ? $path : "");
+	if (defined($path)) {
+		$osc_file = sanitize_display($path);
+	} else {
+		$osc_file = sanitize_display("");
+	}
 	$osc_skip_hunk      = 0;
 }
 
@@ -810,7 +814,11 @@ sub osc_file_header_record {
 	if (defined($new_path) && $new_path ne "" && $new_path ne "/dev/null") {
 		$path = $new_path;
 	}
-	$path = sanitize_display(defined($path) ? $path : "");
+	if (defined($path)) {
+		$path = sanitize_display($path);
+	} else {
+		$path = sanitize_display("");
+	}
 
 	return "\e]1717;${osc_metadata_version};f;;;${path}\e\\";
 }
@@ -1543,7 +1551,12 @@ sub debug_log {
 # common_prefix("foobar", "food is yummy"); # 'foo'
 sub common_prefix {
 	my ($a, $b) = @_;
-	my $len = length($a) < length($b) ? length($a) : length($b);
+	my $len;
+	if (length($a) < length($b)) {
+		$len = length($a);
+	} else {
+		$len = length($b);
+	}
 
 	my $i = 0;
 	$i++ while $i < $len && substr($a,$i,1) eq substr($b,$i,1);
@@ -1898,7 +1911,12 @@ sub git_datestr_unixtime {
 	# must apply to the whole offset: int() truncates toward zero and
 	# Perl's % takes the right operand's sign, so splitting hours and
 	# minutes first breaks negative fractional zones like -0330.
-	my $sign           = ($tz < 0) ? -1 : 1;
+	my $sign;
+	if ($tz < 0) {
+		$sign = -1;
+	} else {
+		$sign = 1;
+	}
 	my $offset_hours   = int(abs($tz) / 100);
 	my $offset_minutes = abs($tz) % 100;
 	my $offset_seconds = $sign * (($offset_hours * 3600) + ($offset_minutes * 60));
