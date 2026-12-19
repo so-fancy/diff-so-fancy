@@ -879,7 +879,12 @@ sub git_config {
 
 	state $raw = {};
 	if (%$raw && $search_key) {
-		return length($raw->{$search_key} // "") ? $raw->{$search_key} : $default_value;
+		# If the there is anything set, return that
+		if (length($raw->{$search_key} // "")) {
+			return $raw->{$search_key};
+		} else {
+			return $default_value;
+		}
 	}
 
 	if ($args->{debug}) {
@@ -905,7 +910,11 @@ sub git_config {
 
 	# If we're given a search key return that, else return the hash
 	if ($search_key) {
-		return length($raw->{$search_key} // "") ? $raw->{$search_key} : $default_value;
+		if (length($raw->{$search_key} // "")) {
+			return $raw->{$search_key};
+		} else {
+			return $default_value;
+		}
 	} else {
 		return $raw;
 	}
