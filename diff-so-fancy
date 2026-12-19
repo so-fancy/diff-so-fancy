@@ -488,8 +488,10 @@ sub do_dsf_stuff {
 				next;
 			}
 
-			$file_1 =~ s|^\w/||;
-			$file_2 =~ s|^\w/||;
+			if (!$git_strip_prefix) {
+				$file_1 =~ s|^\w/||;
+				$file_2 =~ s|^\w/||;
+			}
 
 			my $change = file_change_string($file_1,$file_2);
 			my $str    = "$meta_color$change (binary)\n";
