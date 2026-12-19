@@ -17,8 +17,10 @@ use open ':encoding(UTF-8)';                                # Use UTF-8 when ope
 use DiffHighlight;
 use Time::Local;
 
-# Everything UTF-8 everywhere
-binmode(STDIN , ":encoding(UTF-8)");
+# Everything UTF-8 everywhere, except STDIN: we read raw bytes and decode
+# each line ourselves in the main read loop (see the comment there for why a
+# ":encoding(UTF-8)" layer is not used on STDIN)
+binmode(STDIN , ":raw");
 binmode(STDOUT, ":encoding(UTF-8)");
 binmode(STDERR, ":encoding(UTF-8)");
 
@@ -180,7 +182,27 @@ local $DiffHighlight::line_cb = sub {
 	}
 };
 
+# Load the UTF-8 codec used to decode STDIN below. This is a runtime
+# require() on purpose: modules loaded at compile time (via use) get baked
+# into the fatpacked dist by the build, and Encode is XS-backed, so the copy
+# belonging to the running perl must always be the one that loads. Encode is
+# a core module (and is pulled in by the :encoding(UTF-8) layers on STDOUT
+# and STDERR anyway), so this cannot fail.
+require Encode;
+my $stdin_codec = Encode::find_encoding("UTF-8");
+
 while (my $line = <STDIN>) {
+	# Decode the raw input bytes into characters, tolerating invalid UTF-8:
+	# each malformed byte becomes a visible "\xE9"-style escape. Decoding
+	# here instead of via a ":encoding(UTF-8)" layer on STDIN matters on
+	# older perls (Encode < 2.98, e.g. Cygwin's), where the layer warns
+	# 'utf8 "\xE9" does not map to Unicode' for every bad byte and nothing
+	# in this script can silence that warning, because the layer's error
+	# check includes WARN_ON_ERR and ignores lexical `no warnings 'utf8'`
+	# (see https://github.com/Perl/perl5/issues/11972). FB_PERLQQ never
+	# warns, and produces the exact same output as the layer does.
+	$line = $stdin_codec->decode($line, Encode::FB_PERLQQ());
+
 	if (!$input_has_ansi && $line =~ /$ansi_regex/) {
 		$input_has_ansi = 1;
 	}
