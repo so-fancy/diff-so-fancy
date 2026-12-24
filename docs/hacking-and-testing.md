@@ -34,7 +34,7 @@ When writing assertions, you'll likely want to compare to expected output. To gr
 ### Publishing to npm
 
 
-Now mostly automated (hopefully) thanks to [npm github provenance trusted publishing](https://docs.npmjs.com/generating-provenance-statements#publishing-packages-with-provenance-via-github-actions).  See [publish.yml](./.github/workflows/publish.yml)
+Now mostly automated (hopefully) thanks to [npm github provenance trusted publishing](https://docs.npmjs.com/generating-provenance-statements#publishing-packages-with-provenance-via-github-actions).  See [publish.yml](../.github/workflows/publish.yml)
 
 1. Update `package.json`'s version when bumping library version.
 2. Set git tag only after package.json's version is updated.
