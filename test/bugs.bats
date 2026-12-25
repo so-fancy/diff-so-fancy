@@ -219,6 +219,32 @@ teardown_file() {
 	assert_line --index 1 --partial "modified: a and b.png (binary)";
 }
 
+# With the default core.quotePath git puts file names that are not plain ASCII
+# in quotes and escapes them: "a/caf\303\251.txt". The quotes hid the a/ and b/
+# prefixes, so every modified file looked like a rename.
+@test "Quoted file names are readable" {
+	output=$( load_fixture "quoted-file-names" | $diff_so_fancy | strip_ansi )
+	run printf "%s" "$output"
+
+	assert_line "modified: café.txt"
+	assert_line "@ café.txt:1 @"
+	assert_line "added: façade.txt"
+	assert_line "naïve.sh changed file mode from 100644 to 100755"
+	assert_line 'modified: say "hi".txt'
+	assert_line "modified: señal.bin (binary)"
+	assert_line "deleted: über.txt"
+	assert_line "@ über.txt:1 @"
+	assert_line "renamed: старо.txt to ново.txt"
+}
+
+@test "Quoted text inside a hunk is not changed" {
+	output=$( printf -- '--- a/f.sql\n+++ b/f.sql\n@@ -1 +1 @@\n--- "a/caf\\303\\251"\n+++ "b/caf\\303\\251"\n' | $diff_so_fancy | strip_ansi )
+	run printf "%s" "$output"
+
+	assert_line --index 4 '-- "a/caf\303\251"'
+	assert_line --index 5 '++ "b/caf\303\251"'
+}
+
 # A diff that ends right after 'old mode' made dsf warn about an
 # uninitialized value and abort (`use warnings FATAL => 'all'`).
 @test "Truncated diff ending on an 'old mode' line (#550)" {

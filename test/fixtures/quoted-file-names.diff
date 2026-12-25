@@ -1,0 +1,35 @@
+[1mdiff --git "a/caf\303\251.txt" "b/caf\303\251.txt"[m
+[1mindex 814f4a4..99b356d 100644[m
+[1m--- "a/caf\303\251.txt"[m
+[1m+++ "b/caf\303\251.txt"[m
+[36m@@ -1,2 +1,2 @@[m
+ one[m
+[31m-two[m
+[32m+[m[32m2[m
+[1mdiff --git "a/fa\303\247ade.txt" "b/fa\303\247ade.txt"[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e69de29[m
+[1mdiff --git "a/na\303\257ve.sh" "b/na\303\257ve.sh"[m
+[1mold mode 100644[m
+[1mnew mode 100755[m
+[1mdiff --git "a/say \"hi\".txt" "b/say \"hi\".txt"[m
+[1mindex bca70f3..4286f42 100644[m
+[1m--- "a/say \"hi\".txt"[m	
+[1m+++ "b/say \"hi\".txt"[m	
+[36m@@ -1 +1 @@[m
+[31m-q[m
+[32m+[m[32mr[m
+[1mdiff --git "a/se\303\261al.bin" "b/se\303\261al.bin"[m
+[1mindex bdc955b..8835708 100644[m
+Binary files "a/se\303\261al.bin" and "b/se\303\261al.bin" differ
+[1mdiff --git "a/\303\274ber.txt" "b/\303\274ber.txt"[m
+[1mdeleted file mode 100644[m
+[1mindex 286c5f5..0000000[m
+[1m--- "a/\303\274ber.txt"[m
+[1m+++ /dev/null[m
+[36m@@ -1 +0,0 @@[m
+[31m-gone[m
+[1mdiff --git "a/\321\201\321\202\320\260\321\200\320\276.txt" "b/\320\275\320\276\320\262\320\276.txt"[m
+[1msimilarity index 100%[m
+[1mrename from "\321\201\321\202\320\260\321\200\320\276.txt"[m
+[1mrename to "\320\275\320\276\320\262\320\276.txt"[m
