@@ -312,7 +312,7 @@ sub do_dsf_stuff {
 		#########################
 		#                                            $4
 		} elsif ($line =~ /^${ansi_color_regex}diff (.+?)$/) {
-			my $extra = $4;
+			my $extra = unquote_paths($4);
 
 			# Mercurial looks like: diff --recursive -u core/app.py language/app.py
 			if ($extra =~ m/(-r|--recursive) -u (.+?) (.*)/) {
@@ -372,7 +372,7 @@ sub do_dsf_stuff {
 		# Find the first file: --- a/README.md #
 		# This is a standard line change       #
 		########################################
-		} elsif (!$in_hunk && $line =~ /^$ansi_color_regex--- (\w\/)?(.+?)(\e|\t|$)/) {
+		} elsif (!$in_hunk && unquote_paths($line) =~ /^$ansi_color_regex--- (\w\/)?(.+?)(\e|\t|$)/) {
 			$meta_color = get_config_color("meta");
 
 			if ($git_strip_prefix) {
@@ -383,7 +383,7 @@ sub do_dsf_stuff {
 			}
 
 			# Find the second file on the next line: +++ b/README.md
-			my $next = shift(@$input) || "";
+			my $next = unquote_paths(shift(@$input) || "");
 			$next    =~ /^$ansi_color_regex\+\+\+ (\w\/)?(.+?)(\e|\t|$)/;
 
 			if ($git_strip_prefix) {
@@ -502,7 +502,7 @@ sub do_dsf_stuff {
 		# Look for binary file changes #
 		################################
 		} elsif ($line =~ /^Binary files (.+) differ/) {
-			my $names = $1;
+			my $names = unquote_paths($1);
 
 			# a file name may itself contain " and ", so prefer the separator
 			# that is followed by the b-side prefix (or /dev/null)
@@ -583,10 +583,10 @@ sub do_dsf_stuff {
 				next;
 			}
 
-			my $next    = shift(@$input) || "";
+			my $next    = unquote_paths(shift(@$input) || "");
 			my ($action1, $file1) = $next =~ /(copy|rename) from (.+?)(\e|\t|$)/;
 
-			$next       = shift(@$input) || "";
+			$next       = unquote_paths(shift(@$input) || "");
 			my ($action2, $file2) = $next =~ /(copy|rename) to (.+?)(\e|\t|$)/;
 
 			if ($file1 && $file2) {
@@ -1093,6 +1093,37 @@ sub sanitize_display {
 	$s =~ s/\e(?!\[[0-9;]*m).//g;
 
 	return $s;
+}
+
+# Git puts "unusual" file names in quotes: "a/caf\303\251.txt" is a/café.txt.
+# With the default core.quotePath that is every name that is not plain ASCII.
+# Turn the quoted names of a header line back into readable ones. Control
+# characters (\t, \n, \033...) stay escaped so they cannot break the output.
+sub unquote_paths {
+	my $str = shift();
+
+	$str =~ s/"((?:[^"\\]|\\.)*)"/unquote_path($1)/ge;
+
+	return $str;
+}
+
+sub unquote_path {
+	my $path = shift();
+	my $ret  = "";
+
+	# Split in to: raw bytes (as octal), any other escape, and plain text
+	foreach my $part ($path =~ /((?:\\[23][0-7]{2})+|\\.|[^\\]+)/g) {
+		if ($part =~ /^\\[23]/) {
+			my $bytes = join("", map { chr(oct($_)) } $part =~ /\d+/g);
+			$ret     .= $stdin_codec->decode($bytes, Encode::FB_PERLQQ());
+		} elsif ($part =~ /^\\(["\\])$/) {
+			$ret .= $1;
+		} else {
+			$ret .= $part;
+		}
+	}
+
+	return $ret;
 }
 
 # Remove all trailing and leading spaces
