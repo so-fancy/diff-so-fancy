@@ -222,7 +222,7 @@ teardown_file() {
 # With the default core.quotePath git puts file names that are not plain ASCII
 # in quotes and escapes them: "a/caf\303\251.txt". The quotes hid the a/ and b/
 # prefixes, so every modified file looked like a rename.
-@test "Quoted file names are readable" {
+@test "Quoted file names are readable (#564)" {
 	output=$( load_fixture "quoted-file-names" | $diff_so_fancy | strip_ansi )
 	run printf "%s" "$output"
 
@@ -237,7 +237,7 @@ teardown_file() {
 	assert_line "renamed: старо.txt to ново.txt"
 }
 
-@test "Quoted text inside a hunk is not changed" {
+@test "Quoted text inside a hunk is not changed (#564)" {
 	output=$( printf -- '--- a/f.sql\n+++ b/f.sql\n@@ -1 +1 @@\n--- "a/caf\\303\\251"\n+++ "b/caf\\303\\251"\n' | $diff_so_fancy | strip_ansi )
 	run printf "%s" "$output"
 
