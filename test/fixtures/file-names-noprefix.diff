@@ -1,0 +1,34 @@
+diff --git docs/gone.txt docs/gone.txt
+deleted file mode 100644
+index b023018..0000000
+--- docs/gone.txt
++++ /dev/null
+@@ -1 +0,0 @@
+-bye
+diff --git foo foo foo foo
+old mode 100644
+new mode 100755
+similarity index 100%
+rename from foo
+rename to foo foo foo
+diff --git my dir/empty file.txt my dir/empty file.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git my dir/run me.sh my dir/run me.sh
+old mode 100644
+new mode 100755
+diff --git src/old name.sh src/new name.sh
+old mode 100644
+new mode 100755
+similarity index 100%
+rename from src/old name.sh
+rename to src/new name.sh
+diff --git x/empty.txt x/empty.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git x/gone.txt x/gone.txt
+deleted file mode 100644
+index e69de29..0000000
+diff --git x/tool.sh x/tool.sh
+old mode 100644
+new mode 100755
