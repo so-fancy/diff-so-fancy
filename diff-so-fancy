@@ -1668,22 +1668,37 @@ sub calculate_context_lines {
 	return 3;
 }
 
+# Lines that begin (or continue) a diff header block; chunk boundaries are
+# placed before the first such line of a run (see get_diff_chunks).
+sub is_header_line {
+	my ($line) = @_;
+	return $line =~ m/^${ansi_color_regex}(diff|index|Submodule|---|\+\+\+|@@?|new|deleted|old|commit)\s/ ? 1 : 0;
+}
+
+# In --patch mode a "diff --git" line always starts a new chunk, even mid
+# header-block, so consecutive empty/mode-only files balance line-for-line.
+sub starts_new_file {
+	my ($line) = @_;
+	return ($patch_requested && $line =~ /^${ansi_color_regex}diff --git /) ? 1 : 0;
+}
+
 # This function divides Git/Diff strings into smaller chunks that d-s-f can
 # process. The special sauce is not splitting on the Git headers, or any of
 # the lines that require context awareness of the next two lines
 sub get_diff_chunks {
 	my ($line_ref) = @_;
 
+	my $prev        = 0;
 	my @lines       = @$line_ref;
 	my @end_lines   = (); # Array of line numbers of the END of each chunk
 	my $total_lines = scalar(@lines);
-	my $prev        = 0;
 
 	# Loop through all the lines and build end line numbers for each "chunk"
 	for (my $i = 0; $i < $total_lines; $i++) {
-		my $line           = $lines[$i];
-		my $is_header_line = $line =~ m/^${ansi_color_regex}(diff|index|Submodule|---|\+\+\+|@@?|new|deleted|old|commit)\s/;
-		$is_header_line    = int($is_header_line);
+		my $line                = $lines[$i];
+		my $is_header_line      = is_header_line($line);
+		my $is_new_file_start   = starts_new_file($line);
+		my $starts_header_block = $is_header_line && !$prev;
 
 		#if ($is_header_line) {
 		#    printf("H%02d: %s", $i, $line);
@@ -1691,10 +1706,7 @@ sub get_diff_chunks {
 		#    printf("N%02d: %s", $i, $line);
 		#}
 
-		# Patch mode also needs a split between adjacent file headers so it
-		# can balance the filtered lines for each file.
-		my $starts_file = $patch_requested && $line =~ /^${ansi_color_regex}diff --git /;
-		if ($i > 0 && ($starts_file || ($is_header_line && !$prev))) {
+		if ($i > 0 && ($is_new_file_start || $starts_header_block)) {
 			# It's a transition point
 			push(@end_lines, $i - 1);
 		}
@@ -1710,13 +1722,13 @@ sub get_diff_chunks {
 
 	# Now that we know where all the end points are we divide the big array
 	# into smaller chunks
-	my @ret = ();
-	$prev   = 0;
+	my @ret        = ();
+	my $chunk_start = 0;
 	foreach my $idx (@end_lines) {
 		# Array splice the lines into a smaller chuck and put them in @ret
-		my @tmp = @lines[$prev .. $idx];
+		my @tmp = @lines[$chunk_start .. $idx];
 		push(@ret, \@tmp);
-		$prev = $idx + 1;
+		$chunk_start = $idx + 1;
 	}
 
 	return @ret;
