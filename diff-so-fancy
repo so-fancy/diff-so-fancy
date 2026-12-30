@@ -369,6 +369,10 @@ sub do_dsf_stuff {
 		} elsif ($line =~ /^${ansi_color_regex}commit/) {
 			$meta_color = $1;
 
+			# The commit message and the diffstat are not part of the last hunk,
+			# so their leading spaces have to stay
+			$columns_to_remove = 0;
+
 			# Rulers after this (file names) are in a box (see diff-so-fancy.fileNameRulerShape)
 			$ruler_shape = $file_name_ruler_shape;
 
