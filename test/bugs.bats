@@ -205,6 +205,16 @@ teardown_file() {
 	done
 }
 
+@test "Patch mode balances consecutive mode-only file headers" {
+	local fixture="$BATS_TEST_DIRNAME/fixtures/multiple-mode-changes.diff"
+	run --keep-empty-lines "$diff_so_fancy" --patch < "$fixture"
+	assert_success
+	assert_equal "${#lines[@]}" 13
+	assert_line --index 2 --partial "a.txt changed file mode from 100644 to 100755"
+	assert_line --index 5 --partial "b.txt changed file mode from 100755 to 100644"
+	assert_line --index 8 --partial "modified: c.txt"
+}
+
 @test "File with a 'b/' prefix inside the name (#549)" {
 	output=$( load_fixture "file-with-b-prefix-in-name" | $diff_so_fancy | $ansi_reveal )
 	run printf "%s" "$output"
