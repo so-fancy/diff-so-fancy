@@ -372,7 +372,7 @@ iso_date_ago() {
 
 # The number of columns to strip from a hunk was still set when the next commit
 # started, so its message, "---" line and diffstat lost their first column
-@test "Later commits in git log -p keep their indentation" {
+@test "Later commits in git log -p keep their indentation (#567)" {
 	output=$(load_fixture "log-with-stat" | "$diff_so_fancy" | strip_ansi)
 	run printf "%s" "$output"
 	assert_success
@@ -386,7 +386,7 @@ iso_date_ago() {
 	refute_line "+bar"
 }
 
-@test "A commit after a merge commit keeps its indentation" {
+@test "A commit after a merge commit keeps its indentation (#567)" {
 	output=$(printf '%s\n' \
 		'commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' '' '    a merge' '' \
 		'diff --cc f' 'index 1111111,2222222..3333333' '--- a/f' '+++ b/f' \
