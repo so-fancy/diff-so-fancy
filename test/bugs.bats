@@ -337,3 +337,25 @@ iso_date_ago() {
 	assert_line --index 4 --regexp "^\[BOLD\]\[RED\]a\[RESET\]$"
 	assert_line --index 5 --regexp "^\[BOLD\]\[GREEN\]b\[RESET\]$"
 }
+
+@test "File names are complete with diff.noprefix (#565)" {
+	local config="$BATS_TEST_TMPDIR/gitconfig"
+	cp "$GIT_CONFIG" "$config"
+	git config --file "$config" diff.noprefix true
+	output=$(load_fixture "file-names-noprefix" | GIT_CONFIG="$config" "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+	assert_line "@ docs/gone.txt:1 @"
+	assert_line "foo changed file mode from 100644 to 100755"
+	assert_line "added: my dir/empty file.txt"
+	assert_line "my dir/run me.sh changed file mode from 100644 to 100755"
+	assert_line "src/old name.sh changed file mode from 100644 to 100755"
+	assert_line "added: x/empty.txt"
+	assert_line "deleted: x/gone.txt"
+	assert_line "x/tool.sh changed file mode from 100644 to 100755"
+}
+
+@test "File named 0 keeps its name (#565)" {
+	output=$(printf 'diff --git a/0 b/0\nold mode 100644\nnew mode 100755\n' | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+	assert_line "0 changed file mode from 100644 to 100755"
+}

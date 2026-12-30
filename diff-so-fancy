@@ -324,20 +324,36 @@ sub do_dsf_stuff {
 				# Note file may contains spaces, and a file name may itself
 				# contain " b/", so we first try to split on the position that
 				# makes both sides the same path (the common case)
-				my ($a_file) = bleach_text($extra) =~ m/^--git (\w\/(.+)) \w\/\2$/;
+				my $names = bleach_text($extra);
+				my $a_file;
+
+				if ($git_strip_prefix) {
+					# A rename or copy has two names. After a mode change (the
+					# only time we need it) the old one is on the fourth line
+					($a_file) = unquote_paths(bleach_text($input->[3] || "")) =~ /^(?:copy|rename) from (.+?)(?:\t|$)/;
+
+					# There is no prefix to remove, so "x/" is a real directory
+					if (!defined($a_file)) {
+						($a_file) = $names =~ m/^--git (.+) \1$/;
+					}
+				}
+
+				# Leave out the a/ (or the letter diff.mnemonicPrefix uses)
+				if (!defined($a_file)) {
+					($a_file) = $names =~ m/^--git \w\/(.+) \w\/\1$/;
+				}
 
 				if (!defined($a_file)) {
 					# Note file may contains spaces
-					($a_file) = $extra =~ m/(a\/.+) b\/.+/;
+					($a_file) = $extra =~ m/a\/(.+) b\/.+/;
 				}
 
-				$a_file ||= "";
+				$a_file //= "";
 
 				$last_file_seen = sanitize_display($a_file);
 			}
 
-			$last_file_seen =~ s|^\w/||; # Remove a/ (and handle diff.mnemonicPrefix).
-			$in_hunk        = 0;
+			$in_hunk = 0;
 
 			if ($patch_mode) {
 				# we are consuming one line, and the debt must be paid
