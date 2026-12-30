@@ -370,3 +370,33 @@ iso_date_ago() {
 	assert_line --index 8 --partial "modified: c.txt"
 }
 
+# The number of columns to strip from a hunk was still set when the next commit
+# started, so its message, "---" line and diffstat lost their first column
+@test "Later commits in git log -p keep their indentation" {
+	output=$(load_fixture "log-with-stat" | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+	assert_success
+	assert_line "    first commit"
+	assert_line "    second commit"
+	assert_line " two.txt | 2 +-"
+	assert_line " 1 file changed, 1 insertion(+), 1 deletion(-)"
+
+	# The lines of the hunks are still stripped
+	assert_line "bar"
+	refute_line "+bar"
+}
+
+@test "A commit after a merge commit keeps its indentation" {
+	output=$(printf '%s\n' \
+		'commit aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' '' '    a merge' '' \
+		'diff --cc f' 'index 1111111,2222222..3333333' '--- a/f' '+++ b/f' \
+		'@@@ -1,1 -1,1 +1,2 @@@' '++both' ' -one' '+ two' '' \
+		'commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' '' '    a change' '---' \
+		' f | 1 +' | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+	assert_success
+	assert_line "both"
+	assert_line "    a change"
+	assert_line -- "---"
+	assert_line " f | 1 +"
+}
