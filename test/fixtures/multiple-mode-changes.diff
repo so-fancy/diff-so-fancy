@@ -1,0 +1,13 @@
+diff --git a/a.txt b/a.txt
+old mode 100644
+new mode 100755
+diff --git a/b.txt b/b.txt
+old mode 100755
+new mode 100644
+diff --git a/c.txt b/c.txt
+index 3367afd..3e75765 100644
+--- a/c.txt
++++ b/c.txt
+@@ -1 +1 @@
+-old
++new

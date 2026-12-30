@@ -60,6 +60,7 @@ init_diff_highlight_colors();
 
 my ($file_1,$file_2);
 my $args              = argv(); # Hashref of all the ARGV stuff
+my $patch_requested   = $args->{patch} || $ENV{DSF_PATCH_MODE};
 my $last_file_seen    = "";
 my $last_file_mode    = "";
 my $ruler_shape       = 'ruler';
@@ -1690,9 +1691,10 @@ sub get_diff_chunks {
 		#    printf("N%02d: %s", $i, $line);
 		#}
 
-		# If this line is a header, and the previous line was NOT that means
-		# the previous line was the prev line of this chunk
-		if (($i > 0) && ($is_header_line && !$prev)) {
+		# Patch mode also needs a split between adjacent file headers so it
+		# can balance the filtered lines for each file.
+		my $starts_file = $patch_requested && $line =~ /^${ansi_color_regex}diff --git /;
+		if ($i > 0 && ($starts_file || ($is_header_line && !$prev))) {
 			# It's a transition point
 			push(@end_lines, $i - 1);
 		}
@@ -1735,7 +1737,7 @@ sub count_git_header_lines {
 	my $ret   = 0;
 
 	# If we're not in --patch mode then bail out early
-	if (!$args->{patch} && !$ENV{DSF_PATCH_MODE}) {
+	if (!$patch_requested) {
 		return 0;
 	}
 
