@@ -330,7 +330,10 @@ sub do_dsf_stuff {
 				if ($git_strip_prefix) {
 					# A rename or copy has two names. After a mode change (the
 					# only time we need it) the old one is on the fourth line
-					($a_file) = unquote_paths(bleach_text($input->[3] || "")) =~ /^(?:copy|rename) from (.+?)(?:\t|$)/;
+					my $rename_from_line = bleach_text($input->[3] || "");
+					$rename_from_line    = unquote_paths($rename_from_line);
+
+					($a_file) = $rename_from_line =~ /^(?:copy|rename) from (.+?)(?:\t|$)/;
 
 					# There is no prefix to remove, so "x/" is a real directory
 					if (!defined($a_file)) {
