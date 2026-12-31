@@ -188,6 +188,17 @@ teardown_file() {
 	assert_line --index 7 --regexp '^\[BOLD\]\[GREEN\].*bread'
 }
 
+@test "Patch mode keeps the next hunk aligned after binary changes" {
+	local fixture="$BATS_TEST_DIRNAME/fixtures/binary-patch.diff"
+	run --keep-empty-lines "$diff_so_fancy" --patch < "$fixture"
+	assert_success
+	assert_equal "${#lines[@]}" 20
+	assert_line --index 1 --partial "modified: binary (binary)"
+	assert_line --index 5 --partial "deleted:"
+	assert_line --index 9 --partial "added:"
+	assert_line --index 15 --partial "@ file3:"
+}
+
 @test "Patch mode line count matches on add/delete" {
 	for fixture in add_file_with_content delete_file_with_content; do
 		local in out
