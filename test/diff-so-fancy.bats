@@ -124,6 +124,24 @@ teardown_file() {
 	assert_output --partial "modified: x/logo.bin (binary)"
 }
 
+@test "Binary paths can contain the separator and a prefix" {
+	output=$(load_fixture "binary-path-separators" | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+
+	assert_line "modified: a and b/file.bin (binary)"
+	assert_line "added: new and b/file.bin (binary)"
+}
+
+@test "Binary paths with ' and ' stay intact with diff.noprefix" {
+	local config="$BATS_TEST_TMPDIR/gitconfig"
+	cp "$GIT_CONFIG" "$config"
+	git config --file "$config" diff.noprefix true
+	output=$(printf '%s\n' 'Binary files a and b.png and a and b.png differ' | GIT_CONFIG="$config" "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+
+	assert_line "modified: a and b.png (binary)"
+}
+
 @test "Handle unicode characters in diff output" {
 	output=$( load_fixture "unicode" | $diff_so_fancy )
 	run printf "%s" "$output"

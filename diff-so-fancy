@@ -528,9 +528,16 @@ sub do_dsf_stuff {
 		} elsif ($line =~ /^Binary files (.+) differ/) {
 			my $names = unquote_paths($1);
 
-			# a file name may itself contain " and ", so prefer the separator
-			# that is followed by the b-side prefix (or /dev/null)
-			my ($file_1,$file_2) = $names =~ /^(.+) and (\w\/.+|\/dev\/null)$/;
+			# Even " and b/" can occur inside a path. Check for /dev/null
+			# and matching paths before guessing where the second name starts.
+			my ($file_1,$file_2);
+			if ($names =~ m{^(/dev/null) and (.+)$}) {
+				($file_1,$file_2) = ($1,$2);
+			} elsif ($names =~ m{^((?:\w/)?(.+)) and ((?:\w/)?\2)$}) {
+				($file_1,$file_2) = ($1,$3);
+			} else {
+				($file_1,$file_2) = $names =~ /^(.+) and (\w\/.+|\/dev\/null)$/;
+			}
 			if (!defined($file_1)) {
 				($file_1,$file_2) = $names =~ /^(.+?) and (.+)$/;
 			}
