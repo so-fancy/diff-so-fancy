@@ -1,0 +1,25 @@
+diff --git a/docs/original.md b/docs/copy.md
+similarity index 80%
+copy from docs/original.md
+copy to docs/copy.md
+index 20aeba2..9bfc05e 100644
+--- a/docs/original.md
++++ b/docs/copy.md
+@@ -1,3 +1,4 @@
+ first line
+ second line
+ third line
++amended
+diff --git a/original.bin b/copied.bin
+similarity index 80%
+copy from original.bin
+copy to copied.bin
+index ae23903..c98d847 100644
+Binary files a/original.bin and b/copied.bin differ
+diff --git a/notes.md b/notes.md
+index 90be1f3..294186e 100644
+--- a/notes.md
++++ b/notes.md
+@@ -1 +1 @@
+-before
++after

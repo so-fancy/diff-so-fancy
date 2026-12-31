@@ -87,6 +87,16 @@ teardown_file() {
 	assert_output --regexp 'Copied first_file to copied_file'
 }
 
+@test "Copies with content changes are still copies" {
+	output=$(load_fixture "edited-copy" | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+
+	assert_line "Copied docs/original.md to docs/copy.md"
+	assert_line "amended"
+	assert_line "Copied original.bin to copied.bin (binary)"
+	assert_line "modified: notes.md"
+}
+
 @test "diff --recursive support (#394)" {
 	output=$( load_fixture "diff_recursive" | $diff_so_fancy )
 	run printf "%s" "$output"

@@ -63,6 +63,7 @@ my $args              = argv(); # Hashref of all the ARGV stuff
 my $patch_requested   = $args->{patch} || $ENV{DSF_PATCH_MODE};
 my $last_file_seen    = "";
 my $last_file_mode    = "";
+my $pending_copy      = 0;
 my $ruler_shape       = 'ruler';
 my $i                 = 0;
 my $in_hunk           = 0;
@@ -314,6 +315,7 @@ sub do_dsf_stuff {
 		#                                            $4
 		} elsif ($line =~ /^${ansi_color_regex}diff (.+?)$/) {
 			my $extra = unquote_paths($4);
+			$pending_copy = 0;
 
 			# Mercurial looks like: diff --recursive -u core/app.py language/app.py
 			if ($extra =~ m/(-r|--recursive) -u (.+?) (.*)/) {
@@ -442,12 +444,12 @@ sub do_dsf_stuff {
 				$file_2 =~ s/\Q$common\E.+?\///;
 			}
 
-			my $str = "";
+			my $str = file_change_string($file_1,$file_2,$pending_copy);
 			if ($short_headers) {
 				my $start_line = extract_start_line($line, $input, $context_lines);
-				$str = file_change_string($file_1,$file_2) . " ${reset_color}${meta_color}\@ $start_line${reset_color}\n";
+				$str .= " ${reset_color}${meta_color}\@ $start_line${reset_color}\n";
 			} else {
-				$str = file_change_string($file_1,$file_2) . "\n";
+				$str .= "\n";
 
 				if ($do_sem_stuff && !$patch_mode) {
 					my $sem_str  = get_sem_info($file_2, $chunk_str);
@@ -545,7 +547,7 @@ sub do_dsf_stuff {
 				$file_2 =~ s|^\w/||;
 			}
 
-			my $change = file_change_string($file_1,$file_2);
+			my $change = file_change_string($file_1,$file_2,$pending_copy);
 			my $str    = "$meta_color$change (binary)\n";
 
 			draw_ruler($str, $ruler_shape, $meta_color, osc_file_header_record($file_1, $file_2));
@@ -600,9 +602,11 @@ sub do_dsf_stuff {
 		} elsif ($line =~ /^${ansi_color_regex}similarity index (\d+)%/) {
 			my $simil = $4;
 
-			# If it's a move with content change we ignore this and the next two lines
+			# With content changes the file header comes later, often in
+			# another chunk. Remember whether Git reported a copy.
 			if ($simil != 100) {
-				shift(@$input);
+				my $from      = shift(@$input) || "";
+				$pending_copy = $from =~ /^${ansi_color_regex}copy from /;
 				shift(@$input);
 				next;
 			}
@@ -617,12 +621,7 @@ sub do_dsf_stuff {
 				# We may not have extracted this yet, so we pull from the config if not
 				$meta_color = get_config_color("meta");
 
-				my $change = "???";
-				if ($action1 eq "copy") {
-					$change = "Copied $file1 to $file2";
-				} else {
-					$change = file_change_string($file1,$file2);
-				}
+				my $change = file_change_string($file1,$file2,$action1 eq "copy");
 
 				my $str = $meta_color . $change . "\n";
 
@@ -1161,8 +1160,7 @@ sub trim {
 }
 
 sub file_change_string {
-	my $file_1 = shift();
-	my $file_2 = shift();
+	my ($file_1, $file_2, $is_copy) = @_;
 
 	$file_1 = sanitize_display($file_1);
 	$file_2 = sanitize_display($file_2);
@@ -1180,7 +1178,9 @@ sub file_change_string {
 	} elsif ($file_2 eq "/dev/null") {
 		my $del_color = $DiffHighlight::OLD_HIGHLIGHT[1];
 		$ret = "deleted: $del_color$file_1$reset_color";
-	# If the files aren't the same it's a rename
+	} elsif ($is_copy) {
+		$ret = "Copied $file_1 to $file_2";
+	# Otherwise two different names indicate a rename
 	} elsif ($file_1 ne $file_2) {
 		my ($old, $new) = DiffHighlight::highlight_pair($file_1,$file_2,{only_diff => 1});
 		# highlight_pair already includes reset_color, but adds newline characters that need to be trimmed off
