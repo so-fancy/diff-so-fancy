@@ -400,3 +400,15 @@ iso_date_ago() {
 	assert_line -- "---"
 	assert_line " f | 1 +"
 }
+
+@test "Empty file changes, renames and copies keep the file name 0 (#568)" {
+	output=$(load_fixture "zero-file-name" | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+
+	assert_line "added: 0"
+	assert_line "deleted: 0"
+	assert_line "renamed: f to 0"
+	assert_line "Copied 0 to copy"
+	assert_line "renamed: 0 to 01"
+	assert_line "Copied 01 to 0"
+}

@@ -1,0 +1,22 @@
+diff --git a/0 b/0
+new file mode 100644
+index 0000000..e69de29
+diff --git a/0 b/0
+deleted file mode 100644
+index e69de29..0000000
+diff --git a/f b/0
+similarity index 100%
+rename from f
+rename to 0
+diff --git a/0 b/copy
+similarity index 100%
+copy from 0
+copy to copy
+diff --git a/0 b/01
+similarity index 100%
+rename from 0
+rename to 01
+diff --git a/01 b/0
+similarity index 100%
+copy from 01
+copy to 0
