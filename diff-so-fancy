@@ -1999,8 +1999,11 @@ sub git_datestr_unixtime {
 		return "";
 	}
 
-	# `--date=local` (and log.date=local) omit the timezone offset
-	$tz //= 0;
+	# With --date=local Git has already converted the time to the local
+	# zone and omitted the offset. An explicit +0000 still means UTC.
+	if (!defined($tz)) {
+		return Time::Local::timelocal($sec, $min, $hour, $mday, $mon - 1, $year);
+	}
 
 	# Convert local time to UTC using timezone offset like -0700. The sign
 	# must apply to the whole offset: int() truncates toward zero and
