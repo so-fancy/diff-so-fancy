@@ -1,0 +1,10 @@
+diff --cc merge
+index 0d8db62,c6ec525..3a070ce
+--- a/merge
++++ b/merge
+@@@ -1,2 -1,2 +1,3 @@@
+- right
+ -left
++ left2
+ +right2
+++result

@@ -646,18 +646,9 @@ sub do_dsf_stuff {
 			# Remove the correct number of leading " " or "+" or "-"
 			if ($strip_leading_indicators) {
 				$line = strip_leading_indicators($line,$columns_to_remove);
-			}
-
-			# Raw diffs we color manually, but only when strip_leading_indicators
-			# hasn't already handled it
-			if ($manually_color_lines && !$strip_leading_indicators) {
-				my $first_char = substr($line, 0, 1);
-
-				if ($first_char eq "+") {
-					$line = $add_line_color . insert_reset_at_line_end($line);
-				} elsif ($first_char eq "-") {
-					$line = $remove_line_color . insert_reset_at_line_end($line);
-				}
+			} elsif ($manually_color_lines) {
+				my $indicators = substr($line, 0, $columns_to_remove || 1);
+				$line = color_raw_line($line, $indicators);
 			}
 
 			# Classify the line for OSC 1717 metadata while its leading +/-
@@ -1054,16 +1045,24 @@ sub strip_leading_indicators {
 		return $line; # Nothing to do
 	}
 
-	$line =~ s/^(${ansi_color_regex})([ +-]){${columns_to_remove}}/$1/;
+	my $stripped = $line =~ s/^(${ansi_color_regex})([ +-]{${columns_to_remove}})/$1/;
 
-	if ($manually_color_lines) {
-		if (defined($5) && $5 eq "+") {
-			my $add_line_color = get_config_color("add_line");
-			$line              = $add_line_color . insert_reset_at_line_end($line);
-		} elsif (defined($5) && $5 eq "-") {
-			my $remove_line_color = get_config_color("remove_line");
-			$line                 = $remove_line_color . insert_reset_at_line_end($line);
-		}
+	if ($manually_color_lines && $stripped) {
+		$line = color_raw_line($line, $5);
+	}
+
+	return $line;
+}
+
+# Combined diffs have one column per parent. A change can appear in
+# any of those columns, with spaces in the others.
+sub color_raw_line {
+	my ($line, $indicators) = @_;
+
+	if ($indicators =~ /\+/) {
+		return $add_line_color . insert_reset_at_line_end($line);
+	} elsif ($indicators =~ /-/) {
+		return $remove_line_color . insert_reset_at_line_end($line);
 	}
 
 	return $line;

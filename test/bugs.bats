@@ -338,6 +338,23 @@ iso_date_ago() {
 	assert_line --index 5 --regexp "^\[BOLD\]\[GREEN\]b\[RESET\]$"
 }
 
+@test "Plain combined diffs use both parent columns for line colors" {
+	output=$(load_fixture "combined-plain" | $diff_so_fancy | $ansi_reveal)
+	run printf "%s" "$output"
+	assert_line "[BOLD][RED]right[RESET]"
+	assert_line "[BOLD][RED]left[RESET]"
+	assert_line "[BOLD][GREEN]left2[RESET]"
+	assert_line "[BOLD][GREEN]right2[RESET]"
+
+	local config="$BATS_TEST_TMPDIR/gitconfig"
+	cp "$GIT_CONFIG" "$config"
+	git config --file "$config" diff-so-fancy.stripLeadingSymbols false
+	output=$(load_fixture "combined-plain" | GIT_CONFIG="$config" $diff_so_fancy | $ansi_reveal)
+	run printf "%s" "$output"
+	assert_line "[BOLD][RED] -left[RESET]"
+	assert_line "[BOLD][GREEN] +right2[RESET]"
+}
+
 @test "File names are complete with diff.noprefix (#565)" {
 	local config="$BATS_TEST_TMPDIR/gitconfig"
 	cp "$GIT_CONFIG" "$config"
