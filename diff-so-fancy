@@ -1650,7 +1650,7 @@ sub common_prefix {
 sub calculate_context_lines {
 	my @lines     = @_;
 	my $count     = 0;
-	my $hunk_line = 0;
+	my $hunk_line; # A later hunk can start at line zero of its chunk
 
 	# Count the number of lines between the hunk line and the
 	# first + or - line
@@ -1658,7 +1658,7 @@ sub calculate_context_lines {
 		# Look for the hunk line before we start
 		if ($line =~ /^${ansi_color_regex}(@@@* .+? @@@*)(.*)/) {
 			$hunk_line = $count;
-		} elsif ($hunk_line && $line =~ /^${ansi_color_regex}[+-]/) {
+		} elsif (defined($hunk_line) && $line =~ /^${ansi_color_regex}[+-]/) {
 			my $diff = $count - $hunk_line - 1;
 			#print "Hunk: $hunk_line, ChangedLine: $count ($diff context)\n";
 			return $diff;

@@ -173,6 +173,24 @@ teardown_file() {
 	assert_line --index 4 --regexp "ago"
 }
 
+@test "Later hunks honor the context in git diff -U0" {
+	run "$diff_so_fancy" <<'DIFF'
+diff --git a/f b/f
+index 0ff3bbb..1d88ce0 100644
+--- a/f
++++ b/f
+@@ -6 +6 @@
+-6
++six
+@@ -16 +16 @@
+-16
++sixteen
+DIFF
+	assert_success
+	assert_output --partial "@ f:6 @"
+	assert_output --partial "@ f:16 @"
+}
+
 @test "Context lines starting with dash are not colored as removal (#542)" {
 	output=$( load_fixture "markdown-list" | $diff_so_fancy | $ansi_reveal )
 	run printf "%s" "$output"
