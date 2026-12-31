@@ -278,15 +278,6 @@ teardown_file() {
 	assert_output --partial "new"
 }
 
-@test "Dates from git log --date=local use the local time zone" {
-	local stamp
-	stamp=$(TZ=EST5 LC_ALL=C perl -MPOSIX=strftime -e 'print strftime("%a %b %d %H:%M:%S %Y", localtime(time() - 3900))')
-	run env TZ=EST5 "$diff_so_fancy" <<< "Date:   $stamp"
-
-	assert_success
-	assert_output "Date:   $stamp (1 hour ago)"
-}
-
 # Craft an ISO `Date:` line showing a wall clock `seconds_ago` old in the
 # zone with the given offset from UTC (label like -0330 or +0530).
 iso_date_ago() {
@@ -438,4 +429,13 @@ DIFF
 	assert_success
 	assert_output --partial "@ f:6 @"
 	assert_output --partial "@ f:16 @"
+}
+
+@test "Dates from git log --date=local use the local time zone (#570)" {
+	local stamp
+	stamp=$(TZ=EST5 LC_ALL=C perl -MPOSIX=strftime -e 'print strftime("%a %b %d %H:%M:%S %Y", localtime(time() - 3900))')
+	run env TZ=EST5 "$diff_so_fancy" <<< "Date:   $stamp"
+
+	assert_success
+	assert_output "Date:   $stamp (1 hour ago)"
 }
