@@ -1,0 +1,12 @@
+diff --git c/script.sh i/renamed.sh
+old mode 100644
+new mode 100755
+similarity index 100%
+rename from script.sh
+rename to renamed.sh
+diff --git a/docs/original.md b/new b/copy.sh
+old mode 100644
+new mode 100755
+similarity index 100%
+copy from docs/original.md
+copy to new b/copy.sh

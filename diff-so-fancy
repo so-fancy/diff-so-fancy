@@ -328,18 +328,18 @@ sub do_dsf_stuff {
 				my $names = bleach_text($extra);
 				my $a_file;
 
-				if ($git_strip_prefix) {
-					# A rename or copy has two names. After a mode change (the
-					# only time we need it) the old one is on the fourth line
+				if (($input->[0] || "") =~ /^${ansi_color_regex}old mode /) {
+					# On a rename or copy with a mode change the fourth line
+					# gives the old name without any ambiguous prefixes
 					my $rename_from_line = bleach_text($input->[3] || "");
 					$rename_from_line    = unquote_paths($rename_from_line);
 
 					($a_file) = $rename_from_line =~ /^(?:copy|rename) from (.+?)(?:\t|$)/;
+				}
 
-					# There is no prefix to remove, so "x/" is a real directory
-					if (!defined($a_file)) {
-						($a_file) = $names =~ m/^--git (.+) \1$/;
-					}
+				# There is no prefix to remove, so "x/" is a real directory
+				if (!defined($a_file) && $git_strip_prefix) {
+					($a_file) = $names =~ m/^--git (.+) \1$/;
 				}
 
 				# Leave out the a/ (or the letter diff.mnemonicPrefix uses)

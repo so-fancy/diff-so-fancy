@@ -213,6 +213,16 @@ teardown_file() {
 	assert_line --index 4 --partial "@ my b/old.txt:1 @"
 }
 
+@test "Mode changes use the source name from a rename or copy" {
+	output=$(load_fixture "rename-and-mode" | "$diff_so_fancy" | strip_ansi)
+	run printf "%s" "$output"
+
+	assert_line "script.sh changed file mode from 100644 to 100755"
+	assert_line "renamed: script.sh to renamed.sh"
+	assert_line "docs/original.md changed file mode from 100644 to 100755"
+	assert_line "Copied docs/original.md to new b/copy.sh"
+}
+
 @test "Binary file with ' and ' in the name (#547)" {
 	output=$( load_fixture "binary-modified-name-with-and" | $diff_so_fancy )
 	run printf "%s" "$output"
