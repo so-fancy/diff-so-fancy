@@ -917,7 +917,7 @@ sub boolean {
 	my $str = shift();
 	$str    = trim($str);
 
-	if ($str eq "" || $str =~ /^(no|false|0)$/i) {
+	if ($str eq "" || $str =~ /^(no|false|off|0)$/i) {
 		return 0;
 	} else {
 		return 1;
@@ -939,8 +939,8 @@ sub git_config {
 
 	state $raw = {};
 	if (%$raw && $search_key) {
-		# If the there is anything set, return that
-		if (length($raw->{$search_key} // "")) {
+		# A key with an explicit empty value (e.g. "markEmptyLines =") means false.
+		if (exists($raw->{$search_key})) {
 			return $raw->{$search_key};
 		} else {
 			return $default_value;
@@ -970,7 +970,7 @@ sub git_config {
 
 	# If we're given a search key return that, else return the hash
 	if ($search_key) {
-		if (length($raw->{$search_key} // "")) {
+		if (exists($raw->{$search_key})) {
 			return $raw->{$search_key};
 		} else {
 			return $default_value;

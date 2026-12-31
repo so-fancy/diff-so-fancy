@@ -241,3 +241,14 @@ EOF
     assert_success
     assert_output --partial "@@ -113,7 +113,7 @@"
 }
+
+@test "Git's off and empty values disable default-on options" {
+    for value in off OFF ""; do
+        setup_bare_bool_git_config "[diff-so-fancy]
+            changeHunkIndicators = $value"
+
+        run "$diff_so_fancy" < "$BATS_TEST_DIRNAME/fixtures/leading-dashes.diff"
+        assert_success
+        assert_output --partial "@@ -113,7 +113,7 @@"
+    done
+}
