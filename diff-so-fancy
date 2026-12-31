@@ -231,7 +231,8 @@ sub do_dsf_stuff {
 	# git requires interactive.diffFilter output to stay 1:1 with input. Add/delete
 	# with content have 3 header lines (not 4) but still need balancing; empty ones (no @@) don't.
 	my $cnt = count_git_header_lines(@$input);
-	if ($cnt == 4 || ($cnt == 3 && grep { /^${ansi_color_regex}@@/ } @$input)) {
+	my $binary_patch = $patch_requested && $chunk_str =~ /^Binary files .+ differ$/m;
+	if ($binary_patch || $cnt == 4 || ($cnt == 3 && grep { /^${ansi_color_regex}@@/ } @$input)) {
 		$patch_mode    = 1;
 		$short_headers = 0; # shortHeaders has to be off in --patch mode
 	} else {
@@ -359,8 +360,9 @@ sub do_dsf_stuff {
 
 			$in_hunk = 0;
 
-			if ($patch_mode) {
-				# we are consuming one line, and the debt must be paid
+			# For a binary change the three ruler rows already replace
+			# "diff --git", "index" and "Binary files ... differ".
+			if ($patch_mode && !$binary_patch) {
 				print "\n";
 			}
 		############################################
