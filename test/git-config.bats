@@ -242,7 +242,7 @@ EOF
     assert_output --partial "@@ -113,7 +113,7 @@"
 }
 
-@test "Git's off and empty values disable default-on options" {
+@test "Git's off and empty values disable default-on options (#574)" {
     for value in off OFF ""; do
         setup_bare_bool_git_config "[diff-so-fancy]
             changeHunkIndicators = $value"
