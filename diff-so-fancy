@@ -1800,26 +1800,19 @@ sub count_git_header_lines {
 sub extract_start_line {
 	my ($line, $input, $context_lines) = @_;
 
-	# Take the current line, and a couple lines after to build a header context that we can search for hunk information later
-	my $header = $line;
-	for my $num (0 .. 3) {
-		my $line = $input->[$num] || "";
+	# With shortHeaders we start on the --- line. Look for a full hunk
+	# header so that @ signs in the file name cannot supply the range.
+	my @candidates = ($line, @{$input}[0 .. 3]);
+	foreach my $candidate (@candidates) {
+		next if !defined($candidate);
 
-		$header .= $line;
+		my (undef, undef, $new_offset, $new_count) = parse_hunk_header(bleach_text($candidate));
+		if (defined($new_offset)) {
+			return start_line_calc($new_offset, $new_count, $context_lines);
+		}
 	}
 
-	#print "-----\n$header\n-----\n";
-
-	my $start_line = 0;
-	if ($header =~ m/(\@+ (.+?) \@+)/) {
-		my $hunk_header = $1 || "";
-		my ($orig_offset, $orig_count, $new_offset, $new_count) = parse_hunk_header($hunk_header);
-
-		# Figure out the start line
-		$start_line = start_line_calc($new_offset, $new_count, $context_lines);
-	}
-
-	return $start_line;
+	return 0;
 }
 
 sub get_sem_info {

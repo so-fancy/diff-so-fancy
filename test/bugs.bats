@@ -151,6 +151,20 @@ teardown_file() {
 	assert_line --index 7 --partial "[BOLD][GREEN]three[RESET]"
 }
 
+@test "Short headers ignore @ signs in file names when finding the hunk" {
+	run "$diff_so_fancy" --shortHeaders 1 <<'DIFF'
+diff --git a/@ sample @ b/@ sample @
+index 0ff3bbb..1d88ce0 100644
+--- a/@ sample @
++++ b/@ sample @
+@@ -6 +6 @@
+-6
++six
+DIFF
+	assert_success
+	assert_output --regexp 'modified: @ sample @.*@ 6'
+}
+
 @test "Single line input passes through d-s-f (#511)" {
 	output=$( load_fixture "oneline" | $diff_so_fancy )
 	run printf "%s" "$output"
