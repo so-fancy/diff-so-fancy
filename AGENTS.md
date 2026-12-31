@@ -33,6 +33,7 @@ AI-assisted contributions are welcome. A human submits every contribution and ta
   default.
 - Help your human understand the change well enough to explain and defend it in review.
 - Tell your human what you did not test or are not sure about, so they can verify it before they submit.
+- More information: docs/bugs_and_llms.md
 
 ## Testing
 
