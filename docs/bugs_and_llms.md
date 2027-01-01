@@ -20,6 +20,7 @@ it in the real world.
 
 - What are the actual implications of this bug?
 - Does fixing it meaningfully improve the project?
+- Can you articulate *why* this change is needed?
 - Is this a problem users will encounter, or am I just looking for a way to
   contribute?
 
